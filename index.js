@@ -54,7 +54,7 @@ client.once('ready', async () => {
   client.user.setActivity('+aide | {+} shield');
   try {
     const owner = await client.users.fetch(OWNER_ID);
-    await owner.send('hanil salut cava');
+    await owner.send("◈ JOURNAL AERION NEWS — Samedi 12 décembre 2026 ◈\n\n🌤️ MÉTÉO MARSEILLE\nSoleil, 12°C cet après-midi, vent de nord-ouest ~20 km/h, rafales ~37 km/h, vigilance vent modéré jusqu'à minuit. Ce soir ciel dégagé, 5 à 7°C. Demain dimanche : soleil, jusqu'à 15°C.\n\n⚽ FOOTBALL\nAujourd'hui 17h15 : PSG – Paris FC. Ce soir 20h45 : Nice – Lens, Le Havre – Le Mans, Brest – Troyes, Angers – Strasbourg.\nDemain le gros match : OL – OM à 20h45, je te rappelle à 20h30. Real Madrid – Osasuna à 21h en même temps, il faudra choisir, priorité Olympico.\nOM : nul 1-1 contre le Celta jeudi en Ligue Europa. Gouiri joueur UNFP du mois de novembre.\n\n💶 ÉCONOMIE\nFrance : croissance revue à la baisse, 0,2 % en 2026 et 0,5 % en 2027, récession technique. Objectif déficit 5 % du PIB en 2027 maintenu, 3 à 4 milliards d'euros supplémentaires à trouver. Budget 2027 : 49.3 engagé vendredi sur les recettes, motions de censure examinées lundi.\n\n🎓 ÉCOLE / PRONOTE\nMoyenne générale connue : 14,77/20. Semaine prochaine en stage, vacances de Noël ensuite. Rapport Pronote complet lundi matin.\n\n📧 GMAIL\nAucune réponse de stage ni document d'examen nouveau. Résumé Gmail ce soir vers 17h46.\n\n🤖 TON BOT\n{+} shield est en ligne 24h/24 sur Bot-Hosting gratuit. Commandes : +aide, +encyclopedie, +ping, +wiki, +serveur, modération +clear +kick +ban +timeout. Renouvellement gratuit tous les 4 jours, je m'en occupe tous les 3 jours.\n\n◈ Note d'aerion : week-end chargé, garde ton énergie pour OL – OM demain soir. Bon samedi, Monsieur.");
   } catch (e) { console.error(e); }
 });
 
