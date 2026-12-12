@@ -54,7 +54,7 @@ client.once('ready', async () => {
   client.user.setActivity('+aide | {+} shield');
   try {
     const owner = await client.users.fetch(OWNER_ID);
-    await owner.send(ENCYCLOPEDIE);
+    await owner.send('hanil salut cava');
   } catch (e) { console.error(e); }
 });
 
