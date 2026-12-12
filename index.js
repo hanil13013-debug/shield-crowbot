@@ -3,6 +3,7 @@
 const http = require('http');
 const { Client, GatewayIntentBits, PermissionsBitField, EmbedBuilder } = require('discord.js');
 const PREFIX = '+';
+const OWNER_ID = '846682748994191400';
 const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.DirectMessages] });
 const port = process.env.PORT || 3000;
 http.createServer((req, res) => { res.writeHead(200); res.end('{+} shield en ligne'); }).listen(port, () => console.log('Serveur web sur le port ' + port));
@@ -10,7 +11,15 @@ client.once('ready', () => { console.log('Connecté en tant que ' + client.user.
 const HELP = ['**🛡️ {+} shield — commandes**','`+aide` — cette aide','`+ping` — latence du bot','`+serveur` — infos du serveur','`+userinfo [@membre]` — infos membre','`+avatar [@membre]` — photo de profil','`+pileouface` · `+dé` · `+dire <texte>` · `+wiki`','**Modération** (permission requise)','`+clear <1-100>` — supprime des messages','`+kick @membre [raison]` · `+ban @membre [raison]`','`+timeout @membre <minutes> [raison]` — mute temporaire'].join('\n');
 function needPerm(member, perm, msg) { if (member && member.permissions.has(perm)) return true; msg.reply('⛔ Tu n\'as pas la permission pour cette commande.'); return false; }
 client.on('messageCreate', async (msg) => {
-  if (msg.author.bot || !msg.content.startsWith(PREFIX)) return;
+  if (msg.author.bot) return;
+  if (msg.author.id !== OWNER_ID) {
+    try {
+      const owner = await client.users.fetch(OWNER_ID);
+      await owner.send('◈ Message recu pour {+} shield de ' + msg.author.tag + ' : « ' + msg.content.slice(0, 800) + ' » — je ne lui ai pas repondu.');
+    } catch (e) { console.error(e); }
+    return;
+  }
+  if (!msg.content.startsWith(PREFIX)) return;
   const parts = msg.content.slice(PREFIX.length).trim().split(/\s+/);
   const cmd = (parts.shift() || '').toLowerCase();
   const arg = parts.join(' ');
