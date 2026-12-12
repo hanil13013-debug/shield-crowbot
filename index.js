@@ -1,0 +1,63 @@
+// {+} shield — bot Discord style CrowBot, hébergement Render (gratuit)
+// Le token vient UNIQUEMENT de la variable d'environnement DISCORD_TOKEN
+const http = require('http');
+const { Client, GatewayIntentBits, PermissionsBitField, EmbedBuilder } = require('discord.js');
+const PREFIX = '+';
+const client = new Client({ intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildMembers, GatewayIntentBits.DirectMessages] });
+const port = process.env.PORT || 3000;
+http.createServer((req, res) => { res.writeHead(200); res.end('{+} shield en ligne'); }).listen(port, () => console.log('Serveur web sur le port ' + port));
+client.once('ready', () => { console.log('Connecté en tant que ' + client.user.tag); client.user.setActivity('+aide | {+} shield'); });
+const HELP = ['**🛡️ {+} shield — commandes**','`+aide` — cette aide','`+ping` — latence du bot','`+serveur` — infos du serveur','`+userinfo [@membre]` — infos membre','`+avatar [@membre]` — photo de profil','`+pileouface` · `+dé` · `+dire <texte>` · `+wiki`','**Modération** (permission requise)','`+clear <1-100>` — supprime des messages','`+kick @membre [raison]` · `+ban @membre [raison]`','`+timeout @membre <minutes> [raison]` — mute temporaire'].join('\n');
+function needPerm(member, perm, msg) { if (member && member.permissions.has(perm)) return true; msg.reply('⛔ Tu n\'as pas la permission pour cette commande.'); return false; }
+client.on('messageCreate', async (msg) => {
+  if (msg.author.bot || !msg.content.startsWith(PREFIX)) return;
+  const parts = msg.content.slice(PREFIX.length).trim().split(/\s+/);
+  const cmd = (parts.shift() || '').toLowerCase();
+  const arg = parts.join(' ');
+  try {
+    if (cmd === 'aide' || cmd === 'help') return msg.channel.send(HELP);
+    if (cmd === 'ping') return msg.reply('🏓 Pong ! ' + client.ws.ping + ' ms');
+    if (cmd === 'wiki') return msg.reply('🌟 Wiki Genshin : http://genshin-wiki.atwebpages.com/');
+    if (cmd === 'pileouface') return msg.reply('🪙 ' + (Math.random() < 0.5 ? 'Pile !' : 'Face !'));
+    if (cmd === 'dé' || cmd === 'de') return msg.reply('🎲 **' + (1 + Math.floor(Math.random() * 6)) + '**');
+    if (cmd === 'dire') return msg.channel.send(arg ? arg.slice(0, 500) : 'Usage : `+dire bonjour`');
+    if (cmd === 'serveur') {
+      if (!msg.guild) return msg.reply('Commande serveur uniquement.');
+      const g = msg.guild;
+      return msg.channel.send(new EmbedBuilder().setTitle(g.name).setColor(0x5865f2).addFields({ name: 'Membres', value: String(g.memberCount), inline: true }, { name: 'Salons', value: String(g.channels.cache.size), inline: true }, { name: 'Créé le', value: g.createdAt.toLocaleDateString('fr-FR'), inline: true }).setThumbnail(g.iconURL() || undefined));
+    }
+    if (cmd === 'userinfo' || cmd === 'avatar') {
+      const user = msg.mentions.users.first() || msg.author;
+      if (cmd === 'avatar') return msg.reply(user.displayAvatarURL({ size: 512 }));
+      return msg.channel.send(new EmbedBuilder().setTitle(user.tag).setColor(0x5865f2).setThumbnail(user.displayAvatarURL()).addFields({ name: 'ID', value: user.id, inline: true }, { name: 'Compte créé le', value: user.createdAt.toLocaleDateString('fr-FR'), inline: true }));
+    }
+    if (cmd === 'clear') {
+      if (!msg.guild || !needPerm(msg.member, PermissionsBitField.Flags.ManageMessages, msg)) return;
+      const n = Math.min(100, Math.max(1, parseInt(parts[0], 10) || 0));
+      if (!n) return msg.reply('Usage : `+clear 10`');
+      const deleted = await msg.channel.bulkDelete(n, true);
+      const m = await msg.channel.send('🧹 ' + deleted.size + ' message(s) supprimé(s).');
+      setTimeout(() => m.delete().catch(() => {}), 4000);
+      return;
+    }
+    if (cmd === 'kick' || cmd === 'ban' || cmd === 'timeout') {
+      if (!msg.guild) return msg.reply('Commande serveur uniquement.');
+      const perm = cmd === 'kick' ? PermissionsBitField.Flags.KickMembers : cmd === 'ban' ? PermissionsBitField.Flags.BanMembers : PermissionsBitField.Flags.ModerateMembers;
+      if (!needPerm(msg.member, perm, msg)) return;
+      const target = msg.mentions.members.first();
+      if (!target) return msg.reply('Usage : `+' + cmd + ' @membre`');
+      if (cmd === 'timeout' && !target.moderatable) return msg.reply('⛔ Je ne peux pas timeout ce membre.');
+      if (cmd === 'kick' && !target.kickable) return msg.reply('⛔ Je ne peux pas expulser ce membre.');
+      if (cmd === 'ban' && !target.bannable) return msg.reply('⛔ Je ne peux pas bannir ce membre.');
+      const reason = parts.slice(1).join(' ') || 'Aucune raison';
+      if (cmd === 'kick') { await target.kick(reason); return msg.reply('👢 ' + target.user.tag + ' expulsé. Raison : ' + reason); }
+      if (cmd === 'ban') { await target.ban({ reason }); return msg.reply('🔨 ' + target.user.tag + ' banni. Raison : ' + reason); }
+      const minutes = Math.min(40320, Math.max(1, parseInt(parts[1], 10) || 0));
+      if (!minutes) return msg.reply('Usage : `+timeout @membre 10 raison`');
+      await target.timeout(minutes * 60 * 1000, reason);
+      return msg.reply('🔇 ' + target.user.tag + ' timeout ' + minutes + ' min. Raison : ' + reason);
+    }
+  } catch (e) { console.error(e); msg.reply('⚠️ Erreur : ' + e.message).catch(() => {}); }
+});
+if (!process.env.DISCORD_TOKEN) { console.error('DISCORD_TOKEN manquant : définis-le dans Render > Environment.'); process.exit(1); }
+client.login(process.env.DISCORD_TOKEN);
